@@ -1,0 +1,33 @@
+name: 115-webdav
+
+services:
+  openlist:
+    image: openlistteam/openlist:v4.2.5
+    container_name: openlist
+    user: "${OPENLIST_PUID:-1001}:${OPENLIST_PGID:-1001}"
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      UMASK: "022"
+    volumes:
+      - ./data:/opt/openlist/data
+    ports:
+      - "${OPENLIST_BIND_ADDRESS:-127.0.0.1}:${OPENLIST_PORT:-5244}:5244"
+    networks:
+      npm_proxy:
+        aliases:
+          - openlist
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider --quiet http://127.0.0.1:5244/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  npm_proxy:
+    external: true
+    name: "${NPM_NETWORK:-npm_proxy}"

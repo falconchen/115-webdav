@@ -1,0 +1,6 @@
+.env
+data/
+backup/
+openlist-data-*.tar.gz
+*.log
+.DS_Store
